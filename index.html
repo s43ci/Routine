@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="h-full bg-black select-none">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <title>روتين | الانضباط اليومي</title>
+    
+    <!-- إعدادات تحويل الصفحة إلى تطبيق iOS كامل الاستقلالية عند التثبيت -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="روتين">
+    
+    <!-- ربط الأيقونة مباشرة بملف logo.png الي راح ترفعه وياه -->
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="logo.png">
+    
+    <!-- Google Fonts (Tajawal) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        iosBlue: '#0A84FF',
+                        iosGreen: '#30D158',
+                        iosRed: '#FF453A',
+                        iosOrange: '#FF9500',
+                        iosDarkCard: '#1C1C1E',
+                        iosGrey: '#8E8E93'
+                    },
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            display: none;
+        }
+        .ios-blur {
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+        }
+        .apple-spring {
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+            will-change: transform, opacity;
+        }
+        .dynamic-island-anim {
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            will-change: transform, opacity, h, rounded;
+        }
+        .haptic-tap:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body class="h-full text-zinc-100 flex flex-col justify-between antialiased bg-black select-none">
+
+    <!-- شاشة التحميل الأولية (Splash Screen) -->
+    <div id="splash-screen" class="fixed inset-0 bg-black z-50 flex flex-col items-center justify-center transition-opacity duration-500">
+        <div class="w-20 h-20 rounded-[22px] bg-gradient-to-tr from-zinc-950 to-zinc-900 flex items-center justify-center border border-zinc-800/80 shadow-2xl mb-4 overflow-hidden">
+            <img src="logo.png" alt="روتين" class="w-full h-full object-cover" onerror="this.style.display='none'; document.getElementById('splash-fallback').classList.remove('hidden');">
+            <div id="splash-fallback" class="hidden text-iosBlue">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121 12H12"></path></svg>
+            </div>
+        </div>
+        <h1 class="text-2xl font-black text-white tracking-wide">روتين</h1>
+        <p class="text-xs text-zinc-500 mt-1.5 font-medium">الإنتاجية المنضبطة بسلاسة</p>
+    </div>
+
+    <!-- الجزيرة التفاعلية للإشعارات (Dynamic Island Toast System) -->
+    <div class="fixed top-3 left-0 right-0 z-[60] flex justify-center px-4 pointer-events-none">
+        <div id="dynamic-island" class="w-48 h-8 bg-zinc-900/95 border border-zinc-800/60 text-white rounded-full px-4 flex items-center justify-center opacity-0 scale-90 pointer-events-auto dynamic-island-anim shadow-2xl ios-blur">
+            <div id="island-content" class="flex items-center space-x-reverse space-x-2 text-[11px] font-bold tracking-wide truncate"></div>
+        </div>
+    </div>
+
+    <!-- المحتوى الرئيسي القابل للتمرير بمرونة وسلاسة -->
+    <main class="flex-1 overflow-y-auto px-4 pt-4 pb-32 space-y-5">
+        
+        <!-- صفحة المهام الروتينية -->
+        <section id="view-tasks" class="space-y-5">
+            
+            <!-- الهيدر والترحاب مع عداد الأيام المتتالية (Streak) -->
+            <div class="flex justify-between items-center pt-2">
+                <div class="flex items-center space-x-reverse space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 overflow-hidden flex items-center justify-center">
+                        <img src="logo.png" alt="روتين" class="w-full h-full object-cover" onerror="this.style.display='none'; document.getElementById('header-fallback').classList.remove('hidden');">
+                        <div id="header-fallback" class="hidden text-iosBlue text-xs font-black">R</div>
+                    </div>
+                    <div>
+                        <p id="current-date-text" class="text-[10px] font-bold text-zinc-500 tracking-wider">جارٍ المزامنة...</p>
+                        <h2 class="text-xl font-black text-white">بيئة الروتين</h2>
+                    </div>
+                </div>
+                
+                <!-- عداد الالتزام المتتالي (Streak Badge) -->
+                <div id="streak-badge" class="flex items-center space-x-reverse space-x-1.5 bg-iosOrange/10 border border-iosOrange/30 text-iosOrange px-3 py-1.5 rounded-full text-xs font-bold apple-spring">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span id="streak-count">0 يوم متتالي</span>
+                </div>
+            </div>
+
+            <!-- لوحة التحكم الدائرية المتقدمة لتقدم اليوم -->
+            <div class="bg-gradient-to-br from-zinc-900 to-black border border-zinc-800/80 rounded-3xl p-5 relative overflow-hidden shadow-2xl">
+                <div class="absolute -right-8 -bottom-8 w-28 h-28 bg-iosBlue/5 rounded-full blur-2xl"></div>
+                <div class="flex justify-between items-center relative z-10">
+                    <div>
+                        <h3 class="text-xs font-medium text-zinc-400">معدل الانضباط الروتيني اليومي</h3>
+                        <p id="completion-percentage-text" class="text-3xl font-black text-white mt-1">0%</p>
+                        <p id="progress-ring-text" class="text-[11px] text-zinc-500 font-bold mt-1">0 من 0 مهام مكتملة</p>
+                    </div>
+                    <div class="relative w-16 h-16 flex items-center justify-center">
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                            <path class="text-zinc-800" stroke-width="3.8" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path id="progress-ring-circle" class="text-iosBlue transition-all duration-500 ease-out" stroke-dasharray="0, 100" stroke-width="3.8" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                        <div class="absolute text-[10px] text-zinc-400 font-black">✔</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- نموذج إضافة العادات والمهام مع الأولويات -->
+            <form id="add-task-form" onsubmit="handleAddTask(event)" class="space-y-2.5">
+                <div class="relative">
+                    <input id="task-input" type="text" placeholder="أضف ممارسة أو عادة روتينية ثابتة..." class="w-full bg-zinc-900/60 border border-zinc-800/80 rounded-2xl py-4 pr-4 pl-12 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-iosBlue/50 focus:ring-1 focus:ring-iosBlue/20 transition-all font-medium ios-blur">
+                    <button type="submit" class="absolute left-3 top-2.5 w-9 h-9 rounded-xl bg-white text-black flex items-center justify-center haptic-tap apple-spring shadow-md">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                    </button>
+                </div>
+                <div class="flex items-center space-x-reverse space-x-2 bg-zinc-950 p-1.5 rounded-xl border border-zinc-900">
+                    <span class="text-[11px] text-zinc-500 font-bold px-1.5">الأولوية:</span>
+                    <label class="flex-1 text-center"><input type="radio" name="priority" value="high" class="hidden peer"><span class="block text-[11px] font-bold py-1.5 rounded-lg border border-transparent text-zinc-400 bg-zinc-900/40 peer-checked:bg-iosRed/10 peer-checked:text-iosRed peer-checked:border-iosRed/30 apple-spring">عالية</span></label>
+                    <label class="flex-1 text-center"><input type="radio" name="priority" value="normal" checked class="hidden peer"><span class="block text-[11px] font-bold py-1.5 rounded-lg border border-transparent text-zinc-400 bg-zinc-900/40 peer-checked:bg-iosBlue/10 peer-checked:text-iosBlue peer-checked:border-iosBlue/30 apple-spring">اعتيادية</span></label>
+                    <label class="flex-1 text-center"><input type="radio" name="priority" value="low" class="hidden peer"><span class="block text-[11px] font-bold py-1.5 rounded-lg border border-transparent text-zinc-400 bg-zinc-900/40 peer-checked:bg-iosGrey/10 peer-checked:text-zinc-300 peer-checked:border-zinc-700 apple-spring">مرنة</span></label>
+                </div>
+            </form>
+
+            <!-- حاوية المهام اليومية -->
+            <div id="tasks-container" class="space-y-2"></div>
+            <div id="empty-state" class="hidden flex flex-col items-center justify-center py-12 text-center">
+                <p class="text-zinc-500 text-sm font-medium">قائمة الروتين فارغة حالياً.</p>
+            </div>
+
+            <!-- زر الترحيل اليدوي -->
+            <button onclick="archiveDayManually()" class="w-full bg-zinc-900/80 border border-zinc-800/80 text-xs text-zinc-400 py-3.5 rounded-2xl active:scale-98 apple-spring font-bold ios-blur tracking-wide">
+                إنهاء وإغلاق يوم الروتين الحالي ⏎
+            </button>
+        </section>
+
+        <!-- صفحة التقرير الشهري المتقدمة -->
+        <section id="view-reports" class="hidden space-y-5">
+            <div>
+                <p class="text-xs font-medium text-zinc-500 uppercase tracking-wider">لوحة انضباط العادات</p>
+                <h2 class="text-xl font-black text-white mt-0.5">التقرير والتحليل الشهري</h2>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-zinc-900/60 border border-zinc-800/60 rounded-2xl p-4">
+                    <span class="text-xs text-zinc-500 font-bold block mb-1">مرات التكرار الناجح</span>
+                    <span id="stats-completed-count" class="text-2xl font-bold text-iosGreen">0</span>
+                </div>
+                <div class="bg-zinc-900/60 border border-zinc-800/60 rounded-2xl p-4">
+                    <span class="text-xs text-zinc-500 font-bold block mb-1">المهام الفائتة</span>
+                    <span id="stats-missed-count" class="text-2xl font-bold text-iosRed">0</span>
+                </div>
+            </div>
+
+            <div class="bg-zinc-900/40 border border-zinc-800/60 rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                    <h4 class="text-xs font-bold text-zinc-400">المعدل العام للانضباط</h4>
+                    <p class="text-[10px] text-zinc-500 mt-0.5">متوسط أدائك عبر الأيام المؤرشفة</p>
+                </div>
+                <div id="stats-commitment-rate" class="text-2xl font-black text-white">0%</div>
+            </div>
+
+            <div class="bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-4 space-y-3">
+                <h3 class="text-xs font-bold text-zinc-400 tracking-wider">تحليل الالتزام الزمني (آخر 14 يوماً)</h3>
+                <div id="history-grid" class="grid grid-cols-7 gap-2"></div>
+            </div>
+
+            <!-- إدارة البيانات والنسخ الاحتياطي -->
+            <div class="bg-zinc-900/40 border border-zinc-800/60 rounded-2xl p-4 space-y-3">
+                <h3 class="text-xs font-bold text-zinc-400">إدارة البيانات والنسخ الاحتياطي</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="exportData()" class="bg-zinc-900 border border-zinc-800 text-[11px] font-bold text-zinc-300 py-2.5 rounded-xl active:scale-95 apple-spring">تصدير الملف (JSON)</button>
+                    <label class="bg-zinc-900 border border-zinc-800 text-[11px] font-bold text-zinc-300 py-2.5 rounded-xl active:scale-95 apple-spring text-center cursor-pointer">
+                        <span>استيراد الملف</span>
+                        <input type="file" id="import-file" class="hidden" onchange="importData(event)">
+                    </label>
+                </div>
+                <button onclick="clearAllData()" class="w-full bg-iosRed/10 border border-iosRed/20 text-iosRed text-[11px] font-bold py-2.5 rounded-xl active:scale-95 apple-spring">تهيئة ومسح البيانات تماماً</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- دليل التثبيت الذكي للايفون -->
+    <div id="ios-install-prompt" class="hidden fixed bottom-24 left-4 right-4 bg-zinc-900/95 border border-zinc-800 rounded-2xl p-4 shadow-2xl z-50 ios-blur flex items-center space-x-reverse space-x-4 apple-spring">
+        <div class="w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center flex-shrink-0 shadow-lg">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+        </div>
+        <div class="flex-1">
+            <h4 class="text-xs font-bold text-white">إضافة "روتين" إلى الشاشة الرئيسية</h4>
+            <p class="text-[10px] text-zinc-400 mt-0.5">اضغط على زر المشاركة السفلي في Safari ثم اختر <span class="text-white font-medium">"إضافة إلى الشاشة الرئيسية"</span>.</p>
+        </div>
+        <button onclick="document.getElementById('ios-install-prompt').remove()" class="text-zinc-600 p-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+    </div>
+
+    <!-- شريط التنقل السفلي المينيماليست العائم بنمط آبل الأصلي -->
+    <nav class="fixed bottom-5 left-4 right-4 h-16 bg-zinc-900/75 border border-zinc-800/80 rounded-2xl flex items-center justify-around px-2 shadow-2xl ios-blur z-40">
+        <button onclick="switchTab('tasks')" id="tab-tasks-btn" class="flex flex-col items-center justify-center w-24 h-12 rounded-xl text-iosBlue transition-all duration-300">
+            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121 12H12"></path>
+            </svg>
+            <span class="text-[10px] font-bold">الروتين اليومي</span>
+        </button>
+        
+        <button onclick="switchTab('reports')" id="tab-reports-btn" class="flex flex-col items-center justify-center w-24 h-12 rounded-xl text-zinc-500 transition-all duration-300">
+            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M11 3.055A9.003 9.003 0 1020.945 13H11V3.055z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path>
+            </svg>
+            <span class="text-[10px] font-bold">التقرير الشهري</span>
+        </button>
+    </nav>
+
+    <script>
+        let state = { tasks: [], history: {}, streak: 0 };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initApp();
+            requestNativeNotificationPermission();
+            checkPwaStatus();
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                splash.classList.add('opacity-0', 'pointer-events-none');
+            }, 800);
+        });
+
+        function initApp() {
+            const savedTasks = localStorage.getItem('routine_v2_tasks');
+            const savedHistory = localStorage.getItem('routine_v2_history');
+            const savedStreak = localStorage.getItem('routine_v2_streak');
+            
+            if (savedTasks) state.tasks = JSON.parse(savedTasks);
+            if (savedHistory) state.history = JSON.parse(savedHistory);
+            if (savedStreak) state.streak = parseInt(savedStreak) || 0;
+
+            updateDateDisplay();
+            autoCheckRollover();
+            calculateStreak();
+            renderTasks();
+            renderStats();
+        }
+
+        function requestNativeNotificationPermission() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                setTimeout(() => { Notification.requestPermission(); }, 3000);
+            }
+        }
+
+        function checkPwaStatus() {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            const isStandalone = window.navigator.standalone === true;
+            if (isIOS && !isStandalone) {
+                document.getElementById('ios-install-prompt').classList.remove('hidden');
+            }
+        }
+
+        function updateDateDisplay() {
+            const options = { weekday: 'long', day: 'numeric', month: 'long' };
+            const today = new Date();
+            document.getElementById('current-date-text').innerText = today.toLocaleDateString('ar-IQ', options);
+        }
+
+        function saveStateToLocalStorage() {
+            localStorage.setItem('routine_v2_tasks', JSON.stringify(state.tasks));
+            localStorage.setItem('routine_v2_history', JSON.stringify(state.history));
+            localStorage.setItem('routine_v2_streak', state.streak.toString());
+        }
+
+        function autoCheckRollover() {
+            const todayStr = getTodayString();
+            const lastActiveDate = localStorage.getItem('routine_v2_last_active_date');
+
+            if (lastActiveDate && lastActiveDate !== todayStr) {
+                if (state.tasks.length > 0) {
+                    archiveDayData(lastActiveDate);
+                    triggerSystemNotification("يوم جديد!", "تمت أرشفة عادات الأمس وتصفير العداد للبدء من جديد.");
+                }
+            }
+            localStorage.setItem('routine_v2_last_active_date', todayStr);
+        }
+
+        function getTodayString() {
+            const today = new Date();
+            const offset = today.getTimezoneOffset();
+            const localToday = new Date(today.getTime() - (offset * 60 * 1000));
+            return localToday.toISOString().split('T')[0];
+        }
+
+        // أصوات لمسية أوفلاين بالكامل تحاكي نظام الايفون
+        function playTactileFeedbackSound(frequency = 600, type = 'sine', duration = 0.08) {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const ctx = new AudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.type = type;
+                osc.frequency.setValueAtTime(frequency, ctx.currentTime);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) { console.log(e); }
+        }
+
+        function triggerSystemNotification(title, body) {
+            const island = document.getElementById('dynamic-island');
+            const content = document.getElementById('island-content');
+            
+            content.innerHTML = `
+                <span class="text-iosOrange">✦</span>
+                <span class="text-white font-bold">${title}:</span>
+                <span class="text-zinc-300 font-medium">${body}</span>
+            `;
+            
+            island.className = "w-72 h-11 bg-zinc-900/95 border border-zinc-800 text-white rounded-2xl px-4 flex items-center justify-center opacity-100 scale-100 pointer-events-auto dynamic-island-anim shadow-2xl ios-blur";
+            
+            setTimeout(() => {
+                island.className = "w-48 h-8 bg-zinc-900/95 border border-zinc-800/60 text-white rounded-full px-4 flex items-center justify-center opacity-0 scale-90 pointer-events-none dynamic-island-anim shadow-2xl ios-blur";
+            }, 4000);
+
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(title, { body: body, icon: 'logo.png' });
+            }
+        }
+
+        function handleAddTask(e) {
+            e.preventDefault();
+            const input = document.getElementById('task-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const priority = document.querySelector('input[name="priority"]:checked').value;
+
+            const newTask = { id: Date.now().toString(), text: text, completed: false, priority: priority };
+            state.tasks.push(newTask);
+            input.value = '';
+            
+            saveStateToLocalStorage();
+            renderTasks();
+            renderStats();
+            
+            playTactileFeedbackSound(520, 'sine', 0.06);
+            triggerSystemNotification("تمت الإضافة", "تم إدراج العادة في جدول الروتين اليومي.");
+        }
+
+        function toggleTask(id) {
+            let isNowCompleted = false;
+            state.tasks = state.tasks.map(task => {
+                if (task.id === id) {
+                    task.completed = !task.completed;
+                    isNowCompleted = task.completed;
+                }
+                return task;
+            });
+            
+            saveStateToLocalStorage();
+            renderTasks();
+            renderStats();
+
+            if (isNowCompleted) {
+                playTactileFeedbackSound(580, 'triangle', 0.05);
+                setTimeout(() => playTactileFeedbackSound(880, 'sine', 0.08), 60);
+                
+                const motivationalPhrases = ["خطوة ممتازة!", "استمر بالإنجاز", "عاداتك تصنعك", "رائع جداً"];
+                const randomPhrase = motivationalPhrases[Math.floor(Math.random() * motivationalPhrases.length)];
+                triggerSystemNotification("روتين مكتمل", randomPhrase);
+            } else {
+                playTactileFeedbackSound(320, 'sine', 0.1);
+            }
+        }
+
+        function deleteTask(id) {
+            state.tasks = state.tasks.filter(task => task.id !== id);
+            saveStateToLocalStorage();
+            renderTasks();
+            renderStats();
+            playTactileFeedbackSound(400, 'sawtooth', 0.05);
+        }
+
+        function calculateStreak() {
+            let currentStreak = 0;
+            const todayStr = getTodayString();
+
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const offset = yesterday.getTimezoneOffset();
+            const localYesterday = new Date(yesterday.getTime() - (offset * 60 * 1000));
+            const yesterdayStr = localYesterday.toISOString().split('T')[0];
+
+            let checkingDateStr = state.history[todayStr] ? todayStr : yesterdayStr;
+
+            while (true) {
+                const dayData = state.history[checkingDateStr];
+                if (dayData && dayData.rate >= 70) {
+                    currentStreak++;
+                    const d = new Date(checkingDateStr);
+                    d.setDate(d.getDate() - 1);
+                    const off = d.getTimezoneOffset();
+                    const localD = new Date(d.getTime() - (off * 60 * 1000));
+                    checkingDateStr = localD.toISOString().split('T')[0];
+                } else {
+                    break;
+                }
+            }
+
+            state.streak = currentStreak;
+            document.getElementById('streak-count').innerText = `${state.streak} يوم متتالي`;
+            const badge = document.getElementById('streak-badge');
+            if (state.streak > 0) {
+                badge.classList.remove('opacity-40');
+            } else {
+                badge.classList.add('opacity-40');
+            }
+            localStorage.setItem('routine_v2_streak', state.streak.toString());
+        }
+
+        function archiveDayManually() {
+            if (state.tasks.length === 0) {
+                alert('لا توجد ممارسات في روتينك الحالي لأرشفتها.');
+                return;
+            }
+            if (confirm('هل ترغب في أرشفة أداء الروتين لليوم؟')) {
+                const todayStr = getTodayString();
+                archiveDayData(todayStr);
+                triggerSystemNotification("تمت الأرشفة!", "تم تجديد وحفظ دورة الروتين بنجاح.");
+            }
+        }
+
+        function archiveDayData(dateStr) {
+            const total = state.tasks.length;
+            const completed = state.tasks.filter(t => t.completed).length;
+            const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            state.history[dateStr] = { completed, total, rate };
+            
+            state.tasks = state.tasks.map(task => {
+                task.completed = false;
+                return task;
+            });
+
+            saveStateToLocalStorage();
+            calculateStreak();
+            renderTasks();
+            renderStats();
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('tasks-container');
+            const emptyState = document.getElementById('empty-state');
+            container.innerHTML = '';
+
+            if (state.tasks.length === 0) {
+                emptyState.classList.remove('hidden');
+                updateProgressRing(0, 0);
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            const priorityWeight = { high: 3, normal: 2, low: 1 };
+            const sortedTasks = [...state.tasks].sort((a, b) => priorityWeight[b.priority] - priorityWeight[a.priority]);
+
+            let completedCount = 0;
+
+            sortedTasks.forEach(task => {
+                if (task.completed) completedCount++;
+
+                let priorityBorder = "border-zinc-800/80";
+                let priorityLabel = "";
+                
+                if (!task.completed) {
+                    if (task.priority === 'high') { priorityBorder = "border-iosRed/30 bg-iosRed/5"; priorityLabel = "🔴"; }
+                    else if (task.priority === 'low') { priorityBorder = "border-zinc-800 bg-zinc-900/30"; priorityLabel = "🟢"; }
+                }
+
+                const taskElement = document.createElement('div');
+                taskElement.className = `flex items-center justify-between bg-zinc-900/50 border ${task.completed ? 'border-zinc-900/30 opacity-40 scale-[0.98]' : priorityBorder} rounded-2xl p-4 apple-spring`;
+                
+                taskElement.innerHTML = `
+                    <div class="flex items-center space-x-reverse space-x-3 flex-1" onclick="toggleTask('${task.id}')">
+                        <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all duration-200 ${task.completed ? 'bg-iosBlue border-iosBlue' : 'border-zinc-600'}">
+                            ${task.completed ? '<svg class="w-3 h-3 text-black" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                        </div>
+                        <span class="text-sm font-medium ${task.completed ? 'line-through text-zinc-500' : 'text-zinc-200'} transition-all">
+                            <span class="ml-1 text-xs opacity-80">${priorityLabel}</span> ${task.text}
+                        </span>
+                    </div>
+                    <button onclick="deleteTask('${task.id}')" class="text-zinc-600 hover:text-iosRed p-1 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-4v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                `;
+                container.appendChild(taskElement);
+            });
+
+            updateProgressRing(completedCount, state.tasks.length);
+        }
+
+        function updateProgressRing(completed, total) {
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+            document.getElementById('completion-percentage-text').innerText = `${percentage}%`;
+            document.getElementById('progress-ring-text').innerText = `${completed} من أصل ${total} ممارسات روتينية`;
+            const circle = document.getElementById('progress-ring-circle');
+            circle.setAttribute('stroke-dasharray', `${percentage}, 100`);
+        }
+
+        function renderStats() {
+            let totalCompleted = 0;
+            let totalMissed = 0;
+            let daysArchivedCount = 0;
+            let sumRates = 0;
+
+            Object.values(state.history).forEach(day => {
+                totalCompleted += day.completed;
+                totalMissed += (day.total - day.completed);
+                sumRates += day.rate;
+                daysArchivedCount++;
+            });
+
+            const overallCommitment = daysArchivedCount > 0 ? Math.round(sumRates / daysArchivedCount) : 0;
+
+            document.getElementById('stats-completed-count').innerText = totalCompleted;
+            document.getElementById('stats-missed-count').innerText = totalMissed;
+            document.getElementById('stats-commitment-rate').innerText = `${overallCommitment}%`;
+
+            const gridContainer = document.getElementById('history-grid');
+            gridContainer.innerHTML = '';
+
+            const last14Days = [];
+            for (let i = 13; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const offset = d.getTimezoneOffset();
+                const localD = new Date(d.getTime() - (offset * 60 * 1000));
+                last14Days.push(localD.toISOString().split('T')[0]);
+            }
+
+            last14Days.forEach(dateStr => {
+                const dayData = state.history[dateStr];
+                const dayObj = new Date(dateStr);
+                const dayNameShort = dayObj.toLocaleDateString('ar-IQ', { weekday: 'narrow' });
+                const dayNum = dayObj.getDate();
+
+                let indicatorColor = 'bg-zinc-950 border-zinc-900 text-zinc-600'; 
+                if (dayData) {
+                    if (dayData.rate >= 80) indicatorColor = 'bg-iosGreen/10 border-iosGreen/40 text-iosGreen';
+                    else if (dayData.rate >= 40) indicatorColor = 'bg-iosBlue/10 border-iosBlue/40 text-iosBlue';
+                    else indicatorColor = 'bg-iosRed/10 border-iosRed/40 text-iosRed';
+                }
+
+                const dayCell = document.createElement('div');
+                dayCell.className = `flex flex-col items-center justify-center p-2 rounded-xl border ${indicatorColor} apple-spring`;
+                dayCell.innerHTML = `
+                    <span class="text-[9px] font-bold opacity-60">${dayNameShort}</span>
+                    <span class="text-xs font-black mt-0.5">${dayNum}</span>
+                `;
+                gridContainer.appendChild(dayCell);
+            });
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `routine_backup_${getTodayString()}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            triggerSystemNotification("تصدير ناجح", "تم حفظ ملف النسخة الاحتياطية.");
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedState = JSON.parse(e.target.result);
+                    if (importedState.tasks && importedState.history) {
+                        state = importedState;
+                        saveStateToLocalStorage();
+                        initApp();
+                        triggerSystemNotification("استيراد ناجح", "تمت مزامنة البيانات السابقة بالكامل.");
+                    }
+                } catch (err) { alert("الملف غير صالحة."); }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAllData() {
+            if (confirm("هل أنت متأكد من مسح جميع عاداتك والتقارير بالكامل؟")) {
+                localStorage.clear();
+                state = { tasks: [], history: {}, streak: 0 };
+                initApp();
+                triggerSystemNotification("تهيئة شاملة", "تم تصفير قاعدة البيانات.");
+            }
+        }
+
+        function switchTab(tab) {
+            const viewTasks = document.getElementById('view-tasks');
+            const viewReports = document.getElementById('view-reports');
+            const btnTasks = document.getElementById('tab-tasks-btn');
+            const btnReports = document.getElementById('tab-reports-btn');
+
+            playTactileFeedbackSound(700, 'sine', 0.03);
+
+            if (tab === 'tasks') {
+                viewTasks.classList.remove('hidden');
+                viewReports.classList.add('hidden');
+                btnTasks.classList.replace('text-zinc-500', 'text-iosBlue');
+                btnReports.classList.replace('text-iosBlue', 'text-zinc-500');
+            } else {
+                viewTasks.classList.add('hidden');
+                viewReports.classList.remove('hidden');
+                btnTasks.classList.replace('text-iosBlue', 'text-zinc-500');
+                btnReports.classList.replace('text-zinc-500', 'text-iosBlue');
+                renderStats();
+            }
+        }
+    </script>
+</body>
+</html>
